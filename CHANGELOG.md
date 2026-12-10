@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- PF2e Docker: guardian reaction pips also show on PF2e Docker's initiative ribbon.
+
 ## 1.0.3
 
 - Fixed: libWrapper warned that Guarder and other modules (such as PF2e Kineticist's Companion) conflict over PF2e's

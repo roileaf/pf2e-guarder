@@ -7,6 +7,8 @@ import { reactionPips } from "./views.js";
 
 // PF2e HUD (pf2e-hud) replaces the combat tracker with its own ApplicationV2 using the same row markup.
 const HUD_TRACKER_ID = "pf2e-hud-tracker";
+// PF2e Docker's initiative ribbon: tracker-shaped rows with a .combatant-controls slot.
+const DOCKER_RIBBON_ID = "pf2e-docker-ribbon";
 
 function badge(combatant) {
   const pool = reactionPool(combatant.actor);
@@ -67,6 +69,10 @@ function decorate(html, combat, slot) {
 export function registerReactionBadges() {
   Hooks.on("renderCombatTracker", (_app, html) => decorate(html, game.combat, (row) => row.querySelector(".token-name") ?? row));
   Hooks.on("renderApplicationV2", (app, html) => {
+    if (app.id === DOCKER_RIBBON_ID) {
+      decorate(html, game.combat, (row) => row.querySelector(".combatant-controls") ?? row);
+      return;
+    }
     if (app.id !== HUD_TRACKER_ID) return;
     // The name line clips overflow, so the badge joins the icon row under it.
     decorate(html, app.viewed ?? game.combat, (row) => row.querySelector(".details .controls:not(.alt)") ?? row.querySelector(".details") ?? row);
@@ -75,5 +81,6 @@ export function registerReactionBadges() {
     if (!foundry.utils.hasProperty(changed, `flags.${FLAG_SCOPE}`)) return;
     ui.combat?.render();
     foundry.applications.instances.get(HUD_TRACKER_ID)?.render();
+    foundry.applications.instances.get(DOCKER_RIBBON_ID)?.render();
   });
 }
