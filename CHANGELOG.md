@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Quick Shield Block (Bastion and others): its extra reaction is tracked. You gain it at the start of each of your
+  turns, only Shield Block can spend it (PF2e's button or Intercept Attack's toggle, which use it first), and it has
+  its own glyph in the panel and trackers.
+
 ## 1.1.0
 
 - PF2e Docker: guardian reaction pips also show on PF2e Docker's initiative ribbon.
