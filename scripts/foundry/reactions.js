@@ -15,6 +15,7 @@ function guardianTraits(actor) {
     everReady: hasSlug(actor, SLUGS.everReady),
     reactionTime: hasSlug(actor, SLUGS.reactionTime),
     boundless: hasSlug(actor, SLUGS.boundlessReprisals),
+    quickShieldBlock: hasSlug(actor, SLUGS.quickShieldBlock),
   };
 }
 
@@ -57,8 +58,9 @@ export function reactionPool(actor) {
   return combatant.flags?.[FLAG_SCOPE]?.[FLAG_KEY] ?? basePool(actor, "initiative", combatant.parent);
 }
 
-export function reactionsLeft(actor) {
-  return availableReactions(reactionPool(actor));
+/** Reactions left; `{ shieldBlock: true }` also counts Quick Shield Block's Shield Block-only reaction. */
+export function reactionsLeft(actor, use = {}) {
+  return availableReactions(reactionPool(actor), use);
 }
 
 export function reactionSummary(actor) {
@@ -76,9 +78,10 @@ async function writePool(combatant, pool) {
 
 /**
  * Spend `count` guardian reactions in one write (a relayed write may not be visible locally
- * before a second read). Returns how many were actually available to spend.
+ * before a second read). The last `shieldBlocks` of them are Shield Blocks, which may use Quick Shield
+ * Block's reaction. Returns how many were actually available to spend.
  */
-export async function spendReactions(actor, count = 1, { sundry = true } = {}) {
+export async function spendReactions(actor, count = 1, { sundry = true, shieldBlocks = 0 } = {}) {
   const combatant = combatantFor(actor);
   // Sundry marks the used reaction on the combatant's actor; skipped when Sundry would count it itself.
   if (sundry && combatant?.parent?.started && combatant.actor) {
@@ -88,7 +91,7 @@ export async function spendReactions(actor, count = 1, { sundry = true } = {}) {
   if (!combatant || !pool) return count;
   let spent = 0;
   for (; spent < count; spent++) {
-    const next = consumeReaction(pool);
+    const next = consumeReaction(pool, { shieldBlock: spent >= count - shieldBlocks });
     if (!next) break;
     pool = next;
   }
@@ -131,7 +134,7 @@ export async function restoreReactionsFor(actor, count = 1) {
   const pool = reactionPool(actor);
   if (!combatant || !pool || count <= 0) return 0;
   const next = restoreReactions(pool, currentLimitFor(actor), count);
-  const restored = availableReactions(next) - availableReactions(pool);
+  const restored = availableReactions(next, { shieldBlock: true }) - availableReactions(pool, { shieldBlock: true });
   if (restored > 0) await writePool(combatant, next);
   return restored;
 }

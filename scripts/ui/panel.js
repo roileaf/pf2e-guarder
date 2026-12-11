@@ -186,7 +186,7 @@ export class GuardianPanel extends foundry.applications.api.ApplicationV2 {
   /** A reaction glyph: a lit one is spent, a dimmed one restored. */
   static async #toggleReaction(_event, target) {
     const pool = reactionPool(this.actor);
-    const kind = ["guardian", "boundless"].includes(target.dataset.kind) ? target.dataset.kind : "general";
+    const kind = ["guardian", "boundless", "shieldBlock"].includes(target.dataset.kind) ? target.dataset.kind : "general";
     if (!pool) return;
     const delta = target.dataset.spent === "true" ? 1 : -1;
     await setReactions(this.actor, { ...pool, [kind]: Math.max(0, (pool[kind] ?? 0) + delta) });

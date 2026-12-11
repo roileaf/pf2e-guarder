@@ -428,7 +428,7 @@ export async function afterDamage(actor, options, hpBefore, conditionsBefore = [
   const attacker = options.item?.actor ?? null;
   // PF2e's own Shield Block (damage card button) spends a reaction and triggers Quick Vengeance.
   if (options.shieldBlockRequest && !options[`${MODULE_ID}.intercepted`] && guardian.attributes?.shield?.raised && hasSlug(guardian, "shield-block")) {
-    await spendReactions(guardian, 1);
+    await spendReactions(guardian, 1, { shieldBlocks: 1 });
     if (hasSlug(guardian, "quick-vengeance")) await grantQuickVengeance(guardian, attacker?.name, combatantFor(guardian));
     if (attacker) await afterShieldBlock(guardian, sceneTokenFor(guardian), options.item?.actor?.token ?? sceneTokenFor(attacker));
   }

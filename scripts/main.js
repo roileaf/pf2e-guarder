@@ -50,7 +50,7 @@ Hooks.once("ready", () => {
     // One reaction by hand, as the tracker badge does it (with Sundry and the current limit); used by PF2e Combater.
     spendReaction: async (actor) => isGuardian(actor) && spendOneReaction(actor),
     restoreReaction: async (actor) => isGuardian(actor) && restoreOneReaction(actor),
-    // The slots that exist right now ({ general, guardian, boundless? }), for drawing reaction glyphs.
+    // The slots that exist right now ({ general, guardian, boundless?, shieldBlock? }), for drawing reaction glyphs.
     reactionLimit: (actor) => (isGuardian(actor) ? currentLimitFor(actor) : null),
     applyTaunt: (message) => applyTauntFromMessage(message),
     applyTauntOffGuard: (enemy, guardian) => applyTauntOffGuard(enemy, guardian),

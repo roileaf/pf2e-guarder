@@ -22,6 +22,28 @@ test("Reaction Time grants a guardian-only reaction each turn", () => {
   assert.deepEqual(turnStartPool(), { general: 1, guardian: 0 });
 });
 
+test("Quick Shield Block adds a Shield Block-only reaction at each turn start", () => {
+  const traits = { everReady: true, quickShieldBlock: true };
+  assert.deepEqual(turnStartPool(traits), { general: 1, guardian: 0, shieldBlock: 1 });
+  assert.deepEqual(initiativePool(traits), { general: 0, guardian: 1, shieldBlock: 0 });
+  assert.deepEqual(maxReactionPool(traits), { general: 1, guardian: 1, shieldBlock: 1 });
+  assert.deepEqual(currentLimit(traits, { beforeFirstTurn: true }), { general: 0, guardian: 1, shieldBlock: 0 });
+  assert.equal(turnStartPool().shieldBlock, undefined);
+
+  const pool = { general: 1, guardian: 0, shieldBlock: 1 };
+  // Other reactions never touch it; a Shield Block uses it first and falls back to the others.
+  assert.equal(availableReactions(pool), 1);
+  assert.equal(availableReactions(pool, { shieldBlock: true }), 2);
+  assert.deepEqual(consumeReaction(pool), { general: 0, guardian: 0, shieldBlock: 1 });
+  assert.equal(consumeReaction({ general: 0, guardian: 0, shieldBlock: 1 }), null);
+  assert.deepEqual(consumeReaction(pool, { shieldBlock: true }), { general: 1, guardian: 0, shieldBlock: 0 });
+  assert.deepEqual(consumeReaction({ general: 1, guardian: 0, shieldBlock: 0 }, { shieldBlock: true }), { general: 0, guardian: 0, shieldBlock: 0 });
+
+  assert.deepEqual(clampPool({ general: 1, guardian: 0, shieldBlock: 3 }, maxReactionPool(traits)), { general: 1, guardian: 0, shieldBlock: 1 });
+  assert.deepEqual(restoreReactions({ general: 1, guardian: 0, shieldBlock: 0 }, turnStartPool(traits)), { general: 1, guardian: 0, shieldBlock: 1 });
+  assert.match(describePool(pool), /1 Shield Block only/);
+});
+
 test("guardian reactions are spent before the general reaction", () => {
   const first = consumeReaction({ general: 1, guardian: 1 });
   assert.deepEqual(first, { general: 1, guardian: 0 });

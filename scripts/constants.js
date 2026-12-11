@@ -14,6 +14,7 @@ export const SLUGS = Object.freeze({
   shieldBlock: "shield-block",
   tauntOffGuardEffect: "effect-taunted-off-guard",
   boundlessReprisals: "boundless-reprisals",
+  quickShieldBlock: "quick-shield-block",
 });
 
 export const SYSTEM_UUIDS = Object.freeze({

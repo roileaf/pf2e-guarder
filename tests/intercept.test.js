@@ -88,6 +88,8 @@ test("Shield Block with Intercept Attack needs a second reaction", async () => {
   assert.equal(single.show, true);
   assert.equal(single.available, false);
   assert.match(single.reason, /second reaction/);
+  // Quick Shield Block's reaction pays for the Shield Block next to a single Intercept Attack reaction.
+  assert.equal(shieldBlockOption({ shieldReady: true, reactionsLeft: 1, shieldBlockReactions: 1 }).available, true);
   assert.equal(shieldBlockApplies({ requested: true, spent: 1 }), false);
   assert.equal(shieldBlockApplies({ requested: true, spent: 2 }), true);
   assert.equal(shieldBlockApplies({ requested: true, spent: 1, forced: true }), true);

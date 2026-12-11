@@ -190,7 +190,11 @@ async function runIntercept(ally, options, plan) {
       distance: candidate.distance,
       movement: movementFor(candidate),
       pool: reactionPool(candidate.guardian),
-      shieldBlock: shieldBlockOption({ shieldReady: canShieldBlock(candidate.guardian), reactionsLeft: reactionsLeft(candidate.guardian) }),
+      shieldBlock: shieldBlockOption({
+        shieldReady: canShieldBlock(candidate.guardian),
+        reactionsLeft: reactionsLeft(candidate.guardian),
+        shieldBlockReactions: Math.max(0, reactionPool(candidate.guardian)?.shieldBlock ?? 0),
+      }),
       getBehindMe: hasSlug(candidate.guardian, "get-behind-me"),
       timeout,
     }),
@@ -276,7 +280,7 @@ async function resolveIntercept(payload) {
   }
 
   const wanted = payload.shieldBlock ? 2 : 1;
-  const spent = await spendReactions(guardian, wanted);
+  const spent = await spendReactions(guardian, wanted, { shieldBlocks: payload.shieldBlock ? 1 : 0 });
   // Shield Block costs its own reaction; without it, only the interception happens.
   const shieldBlock = shieldBlockApplies({ requested: payload.shieldBlock, spent, forced: payload.forced });
   if (spent < wanted) {

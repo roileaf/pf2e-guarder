@@ -40,6 +40,7 @@ const OPTIONAL = {
   'tough-to-kill': [['pf2e.classfeatures', 'U9t3cmF4eXFiF7oI']],
   'reaction-time': [['pf2e.classfeatures', 'qgEIQPhtEV6d1zB2']],
   'boundless-reprisals': [['pf2e.feats-srd', 'IMArawT1Sc2PTcYM']],
+  'quick-shield-block': [['pf2e.feats-srd', 'pRqcm5P2ZFihSpVI']],
   'paragons-guard': [['pf2e.feats-srd', 'hPDerDCYmag3s0dP']],
   'tough-cookie': [['pf2e.feats-srd', 'RNBr91uB7lX9DldN']],
   'shield-salvation': [['pf2e.feats-srd', '4bB3N36DmqllGJNx']],

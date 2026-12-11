@@ -168,6 +168,8 @@ In combat, each guardian's reactions are tracked on its combatant:
 - **Ever Ready**: when you roll initiative you have a reaction, usable only for guardian reactions (it isn't an extra
   one). With Reaction Time you have two guardian-only reactions at initiative.
 - Intercept Attack spends a guardian-only reaction first.
+- **Quick Shield Block** (Bastion and others): an extra reaction at the start of each of your turns, usable only to
+  Shield Block. It has its own glyph, and Shield Block (PF2e's button or Intercept Attack's toggle) spends it first.
 - A badge in the combat tracker shows what is left; the GM clicks to spend one and right-clicks to restore one.
 
 ## Native PF2e automation (not duplicated)

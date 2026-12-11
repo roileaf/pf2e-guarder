@@ -27,8 +27,9 @@ export function reactionPips(pool) {
   for (let index = 0; index < (pool.general ?? 0); index++) pips.push(actionGlyph("R", "general"));
   for (let index = 0; index < (pool.guardian ?? 0); index++) pips.push(actionGlyph("R", "guardian"));
   for (let index = 0; index < (pool.boundless ?? 0); index++) pips.push(actionGlyph("R", "boundless"));
+  for (let index = 0; index < (pool.shieldBlock ?? 0); index++) pips.push(actionGlyph("R", "shieldBlock"));
   if (!pips.length) pips.push(actionGlyph("R", "spent"));
-  const tooltip = `${pool.general ?? 0} reaction${pool.general === 1 ? "" : "s"}${pool.guardian ? ` + ${pool.guardian} guardian-only` : ""}${pool.boundless ? " + 1 Boundless Reprisals (this turn)" : ""}`;
+  const tooltip = `${pool.general ?? 0} reaction${pool.general === 1 ? "" : "s"}${pool.guardian ? ` + ${pool.guardian} guardian-only` : ""}${pool.boundless ? " + 1 Boundless Reprisals (this turn)" : ""}${pool.shieldBlock ? " + 1 Shield Block only" : ""}`;
   return `<span class="guarder-pips" data-tooltip="${escapeHtml(tooltip)}">${pips.join("")}</span>`;
 }
 

@@ -24,14 +24,14 @@ function empty(text) {
  */
 export function reactionSlots(view) {
   const slots = [];
-  for (const kind of ["general", "guardian", "boundless"]) {
-    if (kind === "boundless" && view.poolMax?.boundless === undefined) continue;
+  for (const kind of ["general", "guardian", "boundless", "shieldBlock"]) {
+    if (["boundless", "shieldBlock"].includes(kind) && view.poolMax?.[kind] === undefined) continue;
     const available = Math.max(0, view.pool?.[kind] ?? 0);
     const total = Math.max(available, view.poolMax?.[kind] ?? 0);
     for (let index = 0; index < total; index++) slots.push({ kind, spent: index >= available });
   }
   return slots.map(({ kind, spent }) => {
-    const label = { guardian: "Guardian-only reaction", boundless: "Boundless Reprisals (this enemy turn only)" }[kind] ?? "Reaction";
+    const label = { guardian: "Guardian-only reaction", boundless: "Boundless Reprisals (this enemy turn only)", shieldBlock: "Quick Shield Block (Shield Block only)" }[kind] ?? "Reaction";
     const tooltip = `${label}${spent ? " (spent)" : ""}${view.isGM ? ` — click to ${spent ? "restore" : "spend"}` : ""}`;
     const classes = `action-glyph ${kind}${spent ? " spent" : ""}`;
     return view.isGM
