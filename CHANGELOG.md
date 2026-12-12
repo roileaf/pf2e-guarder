@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.2
+
+- Intercept Attack: everyone without a prompt sees a banner naming the guardian the table is waiting on, with the
+  same countdown, until the decision is in.
+- Intercept Attack: pressing the same damage button again while a guardian is still deciding no longer stacks prompts
+  or applies the damage twice; it is ignored with a warning.
+
 ## 1.1.1
 
 - Quick Shield Block (Bastion and others): its extra reaction is tracked. You gain it at the start of each of your
