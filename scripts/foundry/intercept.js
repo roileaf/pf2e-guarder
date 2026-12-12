@@ -1,10 +1,11 @@
 import { MODULE_ID, SLUGS, SYSTEM_UUIDS } from "../constants.js";
 import { damageFormula, interceptableTypes, partitionInstances } from "../domain/damage.js";
-import { interceptEligibility, interceptMovementBudget, shieldBlockApplies, shieldBlockOption } from "../domain/intercept.js";
+import { damageSignature, interceptEligibility, interceptMovementBudget, shieldBlockApplies, shieldBlockOption } from "../domain/intercept.js";
 import { frequencyAvailable, interceptFollowUps } from "../domain/followups.js";
 import { setting } from "../settings.js";
 import { dismissPrompts, openPrompt, timedPrompt } from "../ui/prompt.js";
 import { interceptCard, interceptPromptBody, overrideBoardBody, overrideRowStatus } from "../ui/views.js";
+import { hideWaiting, showWaiting } from "../ui/waiting.js";
 import {
   alive, controllingUser, hasSlug, immobilized, incapacitated, isAlly, isGuardian, isTauntedBy, itemBySlug,
   landSpeed, notify, sceneTokenFor, tokenDistance, tokenDocument,
@@ -202,6 +203,15 @@ async function runIntercept(ally, options, plan) {
   const remote = plan.candidates.some((candidate) => candidate.user && candidate.user.id !== game.user.id);
   const parts = damageParts(options.damage.instances);
   const override = game.user.isGM && remote ? gmOverride(requestId, plan, parts) : null;
+  // Everyone without a prompt of their own sees who the table is waiting on.
+  const asked = plan.candidates.filter((candidate) => candidate.user);
+  broadcast("intercept-waiting", {
+    requestId,
+    allyName: ally.name,
+    guardians: asked.map((candidate) => ({ name: candidate.guardian.name, userName: candidate.user.name })),
+    timeout,
+    prompted: [...asked.map((candidate) => candidate.user.id), ...(override ? [game.user.id] : [])],
+  });
   const decision = await firstAcceptance(requestId, prompts, override);
   broadcast("intercept-dismiss", { requestId });
   if (!decision) return null;
@@ -366,6 +376,9 @@ function applyDamageOwner() {
   return prototype;
 }
 
+// Damage this client has on hold while guardians decide about it (see damageSignature).
+const deciding = new Set();
+
 /** Intercept Attack around PF2e's applyDamage. `wrapped` applies the damage; a full intercept never calls it. */
 async function interceptApplyDamage(wrapped, options = {}, ...args) {
   const hpBefore = this.hitPoints?.value ?? null;
@@ -386,7 +399,18 @@ async function interceptApplyDamage(wrapped, options = {}, ...args) {
     console.error(`${MODULE_ID} | could not check Intercept Attack`, error);
   }
   if (!plan) return apply(options);
-  const outcome = await runIntercept(this, options, plan);
+  // The same damage applied again while its guardians are still deciding (an impatient second click)
+  // would stack prompts and then land twice: it is dropped, with the reason.
+  const signature = damageSignature({
+    targetUuid: this.uuid, itemUuid: options.item?.uuid, total: options.damage?.total, formula: options.damage?.formula,
+  });
+  if (deciding.has(signature)) {
+    const names = plan.candidates.map((candidate) => candidate.guardian.name).join(", ");
+    notify("warn", `Still waiting on ${names} to decide on Intercept Attack for ${this.name}. This damage is already on its way and wasn't applied again.`);
+    return this;
+  }
+  deciding.add(signature);
+  const outcome = await runIntercept(this, options, plan).finally(() => deciding.delete(signature));
   if (!outcome) return apply(options);
   if (outcome.remainder) return apply({ ...options, damage: outcome.remainder });
   return this;
@@ -395,7 +419,13 @@ async function interceptApplyDamage(wrapped, options = {}, ...args) {
 export function registerInterceptAttack() {
   registerOperation("intercept-prompt", (payload) => promptGuardian(payload));
   registerOperation("intercept-resolve", (payload) => resolveIntercept(payload));
-  registerListener("intercept-dismiss", ({ requestId }) => dismissPrompts(`${requestId}:`));
+  registerListener("intercept-dismiss", ({ requestId }) => {
+    dismissPrompts(`${requestId}:`);
+    hideWaiting(requestId);
+  });
+  registerListener("intercept-waiting", (payload) => {
+    if (!payload.prompted?.includes(game.user.id)) showWaiting(payload);
+  });
 
   // libWrapper when installed, so other modules wrapping applyDamage (Kineticist's Companion and others) chain cleanly.
   // MIXED: a fully intercepted hit returns without calling PF2e's applyDamage.

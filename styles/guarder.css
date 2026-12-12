@@ -74,6 +74,54 @@
 
 @keyframes guarder-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
+/* ---------- Waiting on a guardian (everyone without a prompt) ---------- */
+
+.pf2e-guarder-waiting {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(520px, 80vw);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.pf2e-guarder-waiting .guarder-waiting {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 12px;
+  overflow: hidden;
+  color: #ede8df;
+  font-size: 14px;
+  line-height: 1.35;
+  border: 1px solid rgba(211, 197, 172, 0.3);
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(217, 120, 45, 0.28), transparent 70%), #0b0d12;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+.pf2e-guarder-waiting .guarder-waiting > i { color: #f5a25a; font-size: 18px; }
+
+.pf2e-guarder-waiting .guarder-timer {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.pf2e-guarder-waiting .guarder-timer span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #d9782d, #c9a66b);
+  transform-origin: left;
+  animation: guarder-countdown var(--guarder-timeout, 30s) linear forwards;
+}
+
 .pf2e-guarder .guarder-hero {
   position: relative;
   display: flex;

@@ -1,5 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { damageSignature, waitingText } from "../scripts/domain/intercept.js";
+
+test("the waiting banner names the guardians the table is waiting on", () => {
+  assert.equal(
+    waitingText({ allyName: "Ezren", guardians: [{ name: "Valeros", userName: "Sam" }] }),
+    "Waiting on Valeros (Sam) to decide on Intercept Attack for Ezren. The damage applies once they answer.",
+  );
+  assert.match(waitingText({ allyName: "Ezren", guardians: [{ name: "A", userName: "x" }, { name: "B", userName: "y" }, { name: "C" }] }), /A \(x\), B \(y\) or C to decide/);
+  assert.match(waitingText({ allyName: "Ezren" }), /Waiting on a guardian/);
+});
+
+test("the same damage on the same creature has one signature; another hit differs", () => {
+  const hit = { targetUuid: "Actor.a", itemUuid: "Item.i", total: 12, formula: "2d6+5" };
+  assert.equal(damageSignature(hit), damageSignature({ ...hit }));
+  assert.notEqual(damageSignature(hit), damageSignature({ ...hit, total: 13 }));
+  assert.notEqual(damageSignature(hit), damageSignature({ ...hit, targetUuid: "Actor.b" }));
+  assert.notEqual(damageSignature(hit), damageSignature({ ...hit, itemUuid: null }));
+});
 import { findInterceptors } from "../scripts/foundry/intercept.js";
 
 function actor(id, { alliance = "party", slugs = [], hp = 20, conditions = [], effects = [] } = {}) {

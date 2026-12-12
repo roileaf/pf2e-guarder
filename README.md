@@ -29,6 +29,8 @@ every eligible guardian is asked whether to Intercept Attack:
   and declines automatically after a timeout.
 - Several eligible guardians are prompted at once; the first to accept intercepts.
 - The GM sees a waiting dialog with **force intercept** and **apply to ally** overrides.
+- Everyone else sees a banner naming the guardian the table is waiting on, with the same countdown, until the
+  decision is in. Pressing the same damage button again meanwhile does nothing but say so: the damage is applied once.
 - On acceptance the guardian Steps to the nearest open square adjacent to the ally on square grids
   (Strides, when the taunted-enemy extension applies), or **Choose square** lets the player click one of
   the highlighted open squares next to the ally within that same Step/Stride range.

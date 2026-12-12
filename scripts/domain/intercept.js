@@ -51,3 +51,18 @@ export function shieldBlockOption({ shieldReady, reactionsLeft, shieldBlockReact
 export function shieldBlockApplies({ requested, spent, forced = false }) {
   return Boolean(requested && (spent >= 2 || forced));
 }
+
+/** What everyone else reads while guardians decide: who the table is waiting on, and for whom. */
+export function waitingText({ allyName, guardians = [] }) {
+  const names = guardians.map(({ name, userName }) => (userName ? `${name} (${userName})` : name));
+  const who = names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}` : names[0] ?? "a guardian";
+  return `Waiting on ${who} to decide on Intercept Attack for ${allyName}. The damage applies once they answer.`;
+}
+
+/**
+ * Identifies one application of damage to one creature, so the same button pressed again while a guardian
+ * is still deciding can be told apart from a different hit.
+ */
+export function damageSignature({ targetUuid, itemUuid = null, total = 0, formula = "" }) {
+  return [targetUuid, itemUuid ?? "", Number(total) || 0, formula ?? ""].join("|");
+}
